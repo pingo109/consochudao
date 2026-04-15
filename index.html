@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thần Số Học Pythagoras</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles & Animations -->
+    <style>
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in-down { animation: fadeInDown 0.8s ease-out forwards; }
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        
+        /* For dark mode calendar icon override */
+        ::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.7;
+            cursor: pointer;
+        }
+        
+        /* Hide scrollbar for horizontal tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Color schemes base */
+        body {
+            background-color: #0f0c29;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e] text-indigo-50 font-sans selection:bg-purple-500/30">
+
+    <!-- Background Decorative Elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-purple-600/20 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-600/20 blur-[120px]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto px-4 py-12 flex flex-col items-center min-h-screen">
+        
+        <!-- Header -->
+        <header class="text-center mb-10 animate-fade-in-down">
+            <div class="inline-flex items-center justify-center p-3 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10 mb-4 shadow-2xl">
+                <i data-lucide="sparkles" class="w-8 h-8 text-amber-300 mr-3"></i>
+                <h1 class="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-200 to-amber-500 tracking-wide uppercase">
+                    Thần Số Học
+                </h1>
+            </div>
+            <p class="text-indigo-200 text-lg md:text-xl max-w-xl mx-auto font-light leading-relaxed">
+                Mỗi con số là một tần số. Nhập ngày sinh của bạn để vũ trụ tiết lộ năng lượng ẩn sâu bên trong.
+            </p>
+        </header>
+
+        <!-- Input Card -->
+        <div class="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] transition-all duration-500">
+            <form id="calcForm" class="flex flex-col gap-5">
+                <div>
+                    <label for="dob" class="block text-sm font-medium text-indigo-200 mb-2 ml-1">
+                        Ngày, Tháng, Năm sinh (Dương lịch)
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="date"
+                            id="dob"
+                            required
+                            class="w-full px-5 py-4 bg-[#1a163a]/60 border border-indigo-400/30 rounded-2xl text-white outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all cursor-pointer font-medium tracking-wider color-scheme-dark"
+                        />
+                    </div>
+                </div>
+                <button
+                    type="submit"
+                    id="submitBtn"
+                    disabled
+                    class="group relative w-full py-4 rounded-2xl font-bold text-lg overflow-hidden transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2"
+                >
+                    <span id="btnTextNormal" class="relative z-10 flex items-center justify-center gap-2">
+                        Khám Phá Số Chủ Đạo <i data-lucide="chevron-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                    <span id="btnTextLoading" class="hidden relative z-10 flex items-center gap-2 animate-pulse">
+                        <i data-lucide="star" class="w-5 h-5 animate-spin"></i> Đang giải mã...
+                    </span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Result Section (Hidden by default) -->
+        <div id="resultSection" class="hidden w-full mt-12 animate-fade-in-up">
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl relative">
+                
+                <!-- Result Header -->
+                <div class="p-8 md:p-12 text-center relative border-b border-white/5 bg-gradient-to-b from-white/5 to-transparent flex flex-col items-center">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-amber-500/20 blur-[80px] rounded-full pointer-events-none"></div>
+                    
+                    <!-- Badge for Master Numbers -->
+                    <div id="masterBadge" class="hidden inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-500/50 rounded-full mb-6 animate-pulse">
+                        <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
+                        <span class="text-amber-300 font-bold uppercase tracking-widest text-sm drop-shadow-md">Con Số Master (Bậc Thầy)</span>
+                    </div>
+                    
+                    <h2 id="normalTitle" class="text-xl md:text-2xl text-indigo-200 font-medium mb-4 uppercase tracking-widest">
+                        Số Chủ Đạo Của Bạn
+                    </h2>
+
+                    <div class="flex items-center justify-center gap-6 mb-6">
+                        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-amber-500/50"></div>
+                        <div id="mainNumberDisplay" class="text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b drop-shadow-[0_0_30px_rgba(245,158,11,0.5)] leading-none from-amber-200 to-amber-500">
+                            0
+                        </div>
+                        <div class="w-16 h-[1px] bg-gradient-to-l from-transparent to-amber-500/50"></div>
+                    </div>
+
+                    <!-- Calculation Steps UI -->
+                    <div class="mb-8 inline-flex flex-col items-center justify-center px-6 py-4 bg-black/20 border border-white/10 rounded-2xl backdrop-blur-md transition-all animate-fade-in-up w-full max-w-md">
+                        <div class="flex items-center gap-2 text-amber-300 font-medium mb-3 border-b border-white/10 pb-3 w-full justify-center">
+                            <i data-lucide="calculator" class="w-5 h-5"></i>
+                            <span id="calcStepsTitle">Phân tích ngày sinh: </span>
+                        </div>
+                        <div id="calcStepsList" class="flex flex-col gap-3 text-indigo-100 text-left w-full mt-2">
+                            <!-- Steps inserted here by JS -->
+                        </div>
+                    </div>
+                    
+                    <h3 id="resultSubTitle" class="text-2xl md:text-3xl font-bold mb-4 text-white"></h3>
+                    <p id="resultDesc" class="text-lg text-indigo-100/80 max-w-2xl mx-auto leading-relaxed"></p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex border-b border-white/10 overflow-x-auto no-scrollbar">
+                    <button data-tab="overview" class="tab-btn flex-1 min-w-[120px] py-5 px-4 flex items-center justify-center gap-2 text-sm md:text-base font-semibold transition-all border-b-2 border-amber-400 text-amber-300 bg-white/5">
+                        <i data-lucide="star" class="w-5 h-5"></i> Đặc Điểm
+                    </button>
+                    <button data-tab="advice" class="tab-btn flex-1 min-w-[120px] py-5 px-4 flex items-center justify-center gap-2 text-sm md:text-base font-semibold transition-all border-b-2 border-transparent text-indigo-300 hover:text-white hover:bg-white/5">
+                        <i data-lucide="compass" class="w-5 h-5"></i> Lời Khuyên
+                    </button>
+                    <button data-tab="career" class="tab-btn flex-1 min-w-[120px] py-5 px-4 flex items-center justify-center gap-2 text-sm md:text-base font-semibold transition-all border-b-2 border-transparent text-indigo-300 hover:text-white hover:bg-white/5">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i> Nghề Nghiệp
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-6 md:p-10 min-h-[300px]">
+                    
+                    <!-- Overview Tab -->
+                    <div id="tab-overview" class="tab-content grid md:grid-cols-2 gap-8 animate-fade-in">
+                        <div class="bg-green-500/10 border border-green-500/20 rounded-2xl p-6">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-green-500/20 rounded-lg">
+                                    <i data-lucide="sun" class="w-6 h-6 text-green-400"></i>
+                                </div>
+                                <h4 class="text-xl font-bold text-green-300">Điểm Mạnh</h4>
+                            </div>
+                            <ul id="positiveList" class="space-y-4"></ul>
+                        </div>
+
+                        <div class="bg-red-500/10 border border-red-500/20 rounded-2xl p-6">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-red-500/20 rounded-lg">
+                                    <i data-lucide="moon" class="w-6 h-6 text-red-400"></i>
+                                </div>
+                                <h4 class="text-xl font-bold text-red-300">Thách Thức</h4>
+                            </div>
+                            <ul id="negativeList" class="space-y-4"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Advice Tab -->
+                    <div id="tab-advice" class="tab-content hidden animate-fade-in flex-col items-center justify-center text-center h-full py-8">
+                        <div class="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mb-6 border border-amber-500/30">
+                            <i data-lucide="book-open" class="w-8 h-8 text-amber-400"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-white mb-6">Bài Học Đường Đời</h4>
+                        <p id="adviceText" class="text-xl text-indigo-100 leading-relaxed max-w-2xl"></p>
+                    </div>
+
+                    <!-- Career Tab -->
+                    <div id="tab-career" class="tab-content hidden animate-fade-in flex-col items-center justify-center text-center h-full py-8">
+                        <div class="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mb-6 border border-blue-500/30">
+                            <i data-lucide="briefcase" class="w-8 h-8 text-blue-400"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-white mb-6">Định Hướng Nghề Nghiệp</h4>
+                        <p id="careerText" class="text-xl text-indigo-100 leading-relaxed max-w-2xl"></p>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Dữ liệu Thần Số Học
+        const numerologyData = {
+            2: {
+                title: "Người Hòa Giải",
+                description: "Bạn mang sứ mệnh của người hòa giải, thúc đẩy sự hòa hợp trong gia đình, kết nối bạn bè và cộng đồng. Bạn là một người biết lắng nghe, một nhà cố vấn bẩm sinh với khả năng chữa lành cho người khác bằng cả lời nói và năng lượng.",
+                positive: ["Lắng nghe, tinh tế, khéo léo", "Giỏi hòa giải, giỏi nhường nhịn", "Dịu dàng, nhẹ nhàng, quan tâm người khác", "Trực giác tâm linh tốt"],
+                negative: ["Nhạy cảm, dễ tổn thương", "Lưỡng lự, phụ thuộc", "Dễ buồn bực và chán nản âm thầm", "Ít khi dám tự đưa ra quyết định"],
+                advice: "Hãy học cách làm việc đội nhóm, rèn luyện giao tiếp, thiền hoặc yoga. Dám đưa ra quyết định và chịu trách nhiệm. Đừng hy sinh nhu cầu của bản thân chỉ để làm hài lòng người khác.",
+                career: "Biên kịch, chỉ huy âm nhạc, đạo diễn, diễn viên, tư vấn, nhà văn, nhà nghệ thuật, trợ lý, tổ chức giáo dục, thiện nguyện hoặc các ngành nghề ngoại giao."
+            },
+            3: {
+                title: "Người Truyền Cảm Hứng",
+                description: "Bạn là người vui vẻ, hoạt bát, có thể sử dụng khả năng giao tiếp và sáng tạo của mình để mang lại niềm vui cho thế giới. Trí tưởng tượng, khiếu hài hước và khả năng giải trí là những món quà bạn được trao tặng.",
+                positive: ["Vui vẻ, quảng giao, hoạt ngôn", "Tưởng tượng tốt, tư duy sáng tạo", "Khôn khéo, tháo vát", "Khả năng truyền cảm hứng tuyệt vời"],
+                negative: ["Làm việc theo cảm hứng, hay thay đổi", "Dễ cường điệu mọi chuyện, dễ bộc trực", "Dễ mất tập trung, hoang phí", "Dễ bi quan khi bị áp lực"],
+                advice: "Kìm chế cảm xúc, học cách lập kế hoạch và tập trung vào mục tiêu. Hãy tìm kiếm những niềm vui nho nhỏ trong công việc đang làm để hạn chế việc bỏ dở giữa chừng.",
+                career: "Nhiếp ảnh gia, đạo diễn, kiến trúc sư, thiết kế nội thất, marketer, phát thanh viên, biên dịch, khoa học, phần mềm, nghiên cứu, quản trị kinh doanh."
+            },
+            4: {
+                title: "Người Xây Dựng",
+                description: "Bạn đến với thế giới này với mong muốn mang lại sự ổn định, có tổ chức và trật tự. Bạn là trụ cột của cộng đồng, nơi làm việc và gia đình, với tính kỷ luật và sự kiên trì hoàn thành công việc.",
+                positive: ["Thực tế, cẩn thận, chắc chắn", "Cầu toàn, logic, làm việc có hệ thống", "Kiên trì, chăm chỉ", "Trung thành, chung thủy"],
+                negative: ["Nhàm chán, đôi khi chậm hiểu ý", "Hay ép người khác vào khuôn mẫu", "Cẩn thận, kỹ tính nên thường đánh mất thời cơ", "Xu hướng cứng nhắc, bảo thủ"],
+                advice: "Giảm bớt suy nghĩ cứng nhắc, rèn luyện độ 'liều', không ép người khác theo ý mình. Học cách linh hoạt, thư giãn và chia sẻ trách nhiệm với người khác.",
+                career: "Quản lý Nhà nước, quản trị kinh doanh, quản lý tài chính, lập trình, kiến trúc sư, kỹ thuật, kế toán, luật sư, nhà báo, giáo viên, bác sĩ."
+            },
+            5: {
+                title: "Người Tự Do",
+                description: "Bạn là người dám sống hết mình và tận dụng tối đa mọi cơ hội để trải nghiệm. Cuộc sống đối với bạn là để khám phá, bạn được sinh ra để tận hưởng mọi khoảnh khắc và không ngại bước ra khỏi vùng an toàn.",
+                positive: ["Linh hoạt, xoay sở tốt, dễ thích nghi", "Tò mò, thích trải nghiệm mới, mạo hiểm", "Giàu cảm xúc và tình thương", "Năng động, sáng tạo, quyến rũ"],
+                negative: ["Không thích kỷ luật", "Cả thèm chóng chán, dễ thay đổi", "Dễ phân tán sự tập trung", "Dễ trở nên liều lĩnh, bốc đồng"],
+                advice: "Rèn luyện tính kỷ luật, khả năng tập trung 'giờ nào việc đó'. Học cách cân bằng tự do với trách nhiệm, rèn luyện sự kiên nhẫn để đạt mục tiêu bền vững.",
+                career: "Nhà báo, phóng viên, sáng tạo nội dung, hướng dẫn viên du lịch, tiếp thị, freelancer, hoặc nhà khởi nghiệp (start-up)."
+            },
+            6: {
+                title: "Người Nuôi Dưỡng",
+                description: "Tình cảm, yêu thương người khác là những đặc điểm nổi bật của bạn. Bạn thích phụng sự, hỗ trợ và nuôi dưỡng người khác bằng tình yêu thương vô điều kiện. Bạn mang lại sự bình yên và thấu hiểu.",
+                positive: ["Biết cách thúc đẩy người khác", "Sống tình cảm, yêu thương, bao dung", "Giỏi chăm sóc gia đình, khách hàng, đội nhóm", "Nhân hậu, chu đáo"],
+                negative: ["Dễ bị lợi dụng do quá tốt bụng", "Dễ trở nên quá quan tâm và muốn kiểm soát", "Quá cầu toàn hoặc tự tạo áp lực", "Dễ nóng vội khi chờ đợi"],
+                advice: "Giúp người vừa đủ, bỏ bớt tính sở hữu, kìm chế cảm xúc. Cần cân bằng giữa việc chăm sóc người khác và bản thân, chấp nhận sự không hoàn hảo.",
+                career: "Nhà điều hành, quản lý, nhân sự, giáo viên mầm non, tâm lý học, y tế, chăm sóc sức khỏe, thiết kế, cảnh sát, luật sư."
+            },
+            7: {
+                title: "Người Tìm Kiếm Chân Lý",
+                description: "Bạn là người thông thái, thích tìm tòi, học hỏi qua những trải nghiệm thực tế. Bạn đi tìm những bí ẩn của vũ trụ và tìm ra sự thật tâm linh. Bạn có trực giác mạnh mẽ và khả năng phân tích vượt trội.",
+                positive: ["Khả năng phân tích tốt, hiểu sâu vấn đề", "Thích học qua tự trải nghiệm", "Trực giác mạnh mẽ", "Khả năng truyền đạt kiến thức tốt"],
+                negative: ["Sống nội tâm nên thường tỏ ra khó gần", "Không thích được khuyên bảo", "Dễ gặp mất mát vì muốn tự trải nghiệm", "Dễ cô lập bản thân"],
+                advice: "Học cách lắng nghe, tham gia nhiều hoạt động cộng đồng. Cân bằng giữa tư duy sâu sắc và kết nối với thế giới xung quanh, học cách chia sẻ cảm xúc.",
+                career: "Nhà nghiên cứu khoa học/sử học/tâm lý học, bác sĩ, kỹ thuật, cố vấn, luật sư, IT, kế toán, thống kê, huấn luyện viên."
+            },
+            8: {
+                title: "Nhà Điều Hành",
+                description: "Bạn đến với thế giới để đi trên hành trình của một nhà lãnh đạo có đầu óc kinh doanh, quyền lực và thịnh vượng. Bạn quyết đoán, tổ chức tốt và tập trung vào thành công, phát triển sự nghiệp và tài chính.",
+                positive: ["Nhạy bén với tiền bạc và quyền lực", "Độc lập, quyết đoán, hướng mục tiêu", "Giỏi cân đo lợi ích, tổ chức tốt", "Tập trung vào kết quả"],
+                negative: ["Thể hiện cảm xúc kém, khô khan", "Dễ bị lợi ích cám dỗ, chú trọng vật chất", "Hay ôm việc làm một mình", "Dễ trở nên kiêu ngạo, cứng nhắc"],
+                advice: "Học giao tiếp, xây dựng nguyên tắc đạo đức, rèn luyện sự khiêm tốn. Học cách trao quyền, ủy quyền và cân bằng giữa công việc với cuộc sống cá nhân.",
+                career: "Quản lý Nhà nước, công an, sĩ quan quân đội, quản trị kinh doanh, chủ doanh nghiệp, tài chính, chứng khoán, bất động sản, ngân hàng."
+            },
+            9: {
+                title: "Người Vị Tha",
+                description: "Nhân đạo, tốt bụng và thích cho đi là con người bạn. Bạn có trái tim rộng mở, khao khát cống hiến và góp phần làm cho thế giới trở nên tốt đẹp hơn. Bạn là người có lý tưởng và mục tiêu lớn lao.",
+                positive: ["Lý tưởng, mục tiêu lớn, dũng cảm", "Nhân đạo, tốt bụng, bao dung", "Có trách nhiệm, đức hy sinh vì cộng đồng", "Thu hút người khác"],
+                negative: ["Hay bị ảnh hưởng bởi quá khứ", "Dễ trở nên quá hào phóng", "Gặp khó khăn không muốn nhờ cậy", "Dễ thất vọng khi lý tưởng không thành"],
+                advice: "Học cách buông bỏ quá khứ, chấp nhận sự không hoàn hảo. Hào phóng đúng và đủ, học cách nhờ vả người khác và xây dựng mục tiêu thực tế.",
+                career: "Nhiếp ảnh gia, nhà báo, giáo viên, nhà hoạt động xã hội, nhà tâm lý học, quản trị nhân sự, y tế, điều dưỡng, chuyên viên truyền thông."
+            },
+            10: {
+                title: "Thủ Lĩnh Tiên Phong",
+                description: "Số 10 kết hợp năng lượng của số 1 (khởi đầu, tham vọng) và số 0 (vô hạn khả năng). Bạn là người có cá tính độc lập, quyết đoán, sinh ra để dẫn dắt, tiên phong và tạo ra những thay đổi lớn trong cuộc sống.",
+                positive: ["Độc lập, quyết đoán, tiên phong", "Tự tin, sáng tạo, tiềm năng lãnh đạo", "Tập trung cao độ, hướng mục tiêu", "Kiên cường trước thử thách"],
+                negative: ["Bảo thủ, ương bướng, chuyên quyền", "Cái tôi lớn, nhiều khi vô tâm", "Quá tự tin có thể biến thành kiêu ngạo", "Áp lực hoàn hảo làm bản thân mệt mỏi"],
+                advice: "Cân bằng giữa tham vọng và khiêm tốn. Giảm bớt cái tôi, học cách lắng nghe và hợp tác với người khác. Dành thời gian quan tâm người thân.",
+                career: "Kinh doanh, giám đốc điều hành, chính trị, thiết kế, nhiếp ảnh, kiến trúc, bác sĩ, làm việc tự do hoặc nhà văn xuất sắc."
+            },
+            11: {
+                title: "Thầy Tâm Linh (Master 11/2)",
+                description: "Đây là con số Master đại diện cho trực giác nhạy bén, tâm linh và sự khai sáng. Là dạng nâng cấp của số 2, bạn không chỉ là người hòa giải mà còn mang sứ mệnh thức tỉnh, truyền cảm hứng và mang lại nhận thức sâu sắc cho cộng đồng.",
+                positive: ["Trực giác cực kỳ nhạy bén, kết nối tâm linh sâu sắc", "Khả năng thấu cảm và nhìn thấu tâm can người khác", "Nguồn cảm hứng vô tận, có tầm nhìn xa", "Công tâm, trung thực, mang năng lượng chữa lành"],
+                negative: ["Rất dễ bị lo âu, căng thẳng thần kinh do nhạy cảm quá mức", "Hay mơ mộng, đôi khi xa rời thực tế", "Khao khát quá lớn dễ dẫn đến tự tạo áp lực nặng nề"],
+                advice: "Hãy học cách bảo vệ năng lượng của mình, thiền định thường xuyên để giữ thăng bằng. Tin tưởng vào trực giác nhưng cần kết hợp với hành động thực tế để biến tầm nhìn thành hiện thực.",
+                career: "Chuyên gia tâm lý, nhà chữa lành, diễn giả truyền cảm hứng, nhà triết học, mục sư, nhà văn, nghệ sĩ, ngoại giao, tư vấn chiến lược."
+            },
+            22: {
+                title: "Bậc Thầy Kiến Tạo (Master 22/4)",
+                description: "Số 22 là 'Con số Vua' (Master Builder), sở hữu tần số mạnh nhất trong Thần số học. Nó kết hợp tầm nhìn phi thường của số 11 và tính thực tế, kỷ luật của số 4. Bạn sinh ra để biến những giấc mơ và ý tưởng vĩ đại nhất thành hiện thực vật chất, để lại di sản lớn cho xã hội.",
+                positive: ["Tầm nhìn vĩ mô và khả năng thực thi xuất chúng", "Năng lực lãnh đạo, tổ chức và quản lý dự án khổng lồ", "Thông minh, tư duy logic, kỷ luật và kiên định cực cao", "Khả năng truyền cảm hứng và quy tụ nhân tài"],
+                negative: ["Khi tiêu cực sẽ trở nên độc đoán, bảo thủ và kiểm soát", "Khó đặt niềm tin vào người khác, hay ôm đồm", "Dễ để nỗi sợ hãi làm tê liệt tiềm năng vĩ đại của mình"],
+                advice: "Đừng giới hạn bản thân trong những mục tiêu nhỏ bé. Hãy tận dụng năng lực để xây dựng những dự án mang tính cộng đồng. Tránh mộng tưởng viển vông, hãy chia nhỏ mục tiêu và ủy quyền cho người khác.",
+                career: "Chính trị gia, kiến trúc sư trưởng, kỹ sư cơ khí, chế tạo máy, giám đốc dự án lớn, doanh nhân tầm cỡ, nhà sáng lập các quỹ hoặc trường học."
+            },
+            33: {
+                title: "Bậc Thầy Chữa Lành (Master 33/6)",
+                description: "Đây là con số của Tình yêu thương vô điều kiện (Master Teacher). Số 33 là sự nâng cấp của số 6, mang năng lượng của lòng trắc ẩn, sự hy sinh và năng lực chữa lành sâu sắc cho toàn nhân loại. Bạn lan tỏa ánh sáng thông qua sự dạy dỗ và thấu cảm.",
+                positive: ["Trái tim vị tha, sẵn sàng hy sinh vì người khác", "Năng lực nuôi dưỡng, chữa lành vết thương tâm hồn", "Sáng tạo nghệ thuật và khả năng giao tiếp xuất sắc", "Mang lại năng lượng bình yên, ấm áp và an toàn"],
+                negative: ["Gánh vác quá nhiều nỗi đau của người khác dẫn đến kiệt sức", "Nhạy cảm, dễ tổn thương và hay lo lắng thái quá", "Có xu hướng bao bọc, can thiệp quá sâu vào đời sống người khác"],
+                advice: "Bài học lớn nhất là học cách yêu thương bản thân trước khi cứu rỗi thế giới. Hãy giúp đỡ người khác tự đứng trên đôi chân của họ thay vì gánh vác thay họ. Tránh áp đặt sự quan tâm của mình.",
+                career: "Bác sĩ y khoa, bác sĩ tâm lý, nhà hoạt động nhân quyền, chuyên gia giáo dục, nhà hoạt động xã hội, cố vấn cấp cao, nhà văn, nghệ sĩ trị liệu."
+            }
+        };
+
+        // Thuật toán Tính toán Thần Số Học
+        const calculateLifePath = (dateString) => {
+            if (!dateString) return null;
+            // Format: YYYY-MM-DD
+            const parts = dateString.split('-');
+            const dd = parts[2];
+            const mm = parts[1];
+            const yyyy = parts[0];
+            
+            const digits = `${dd}${mm}${yyyy}`.split('');
+            const steps = [];
+
+            // Bước 1: Tổng của tất cả các chữ số
+            let currentExpression = digits.join(' + ');
+            let totalSum = digits.reduce((acc, val) => acc + parseInt(val, 10), 0);
+            steps.push({ expression: currentExpression, result: totalSum });
+
+            // Rút gọn liên tục cho đến khi số nhỏ hơn 10 HOẶC rơi vào các số Master/Số 10
+            while (totalSum >= 10) {
+                if (totalSum === 10 || totalSum === 11 || totalSum === 22 || totalSum === 33) {
+                    break;
+                }
+                const nextDigits = totalSum.toString().split('');
+                currentExpression = nextDigits.join(' + ');
+                totalSum = nextDigits.reduce((acc, val) => acc + parseInt(val, 10), 0);
+                steps.push({ expression: currentExpression, result: totalSum });
+            }
+
+            // Trường phái Pythagoras thường coi tổng 1 là 10
+            if (totalSum === 1) {
+                steps.push({ expression: "1 (Quy ước số 1 thành 10)", result: 10 });
+                totalSum = 10;
+            }
+            
+            return {
+                number: totalSum,
+                stepsData: {
+                    dobFormatted: `${dd}/${mm}/${yyyy}`,
+                    stepsList: steps
+                }
+            };
+        };
+
+        // Khởi tạo icons Lucide
+        lucide.createIcons();
+
+        // DOM Elements
+        const dobInput = document.getElementById('dob');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnTextNormal = document.getElementById('btnTextNormal');
+        const btnTextLoading = document.getElementById('btnTextLoading');
+        const calcForm = document.getElementById('calcForm');
+        
+        const resultSection = document.getElementById('resultSection');
+        const mainNumberDisplay = document.getElementById('mainNumberDisplay');
+        const masterBadge = document.getElementById('masterBadge');
+        const normalTitle = document.getElementById('normalTitle');
+        const resultSubTitle = document.getElementById('resultSubTitle');
+        const resultDesc = document.getElementById('resultDesc');
+        
+        const calcStepsTitle = document.getElementById('calcStepsTitle');
+        const calcStepsList = document.getElementById('calcStepsList');
+        
+        const positiveList = document.getElementById('positiveList');
+        const negativeList = document.getElementById('negativeList');
+        const adviceText = document.getElementById('adviceText');
+        const careerText = document.getElementById('careerText');
+
+        // Lắng nghe sự kiện Input để bật tắt nút button
+        dobInput.addEventListener('input', (e) => {
+            submitBtn.disabled = !e.target.value;
+        });
+
+        // Xử lý logic khi Submit form
+        calcForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dateValue = dobInput.value;
+            if (!dateValue) return;
+
+            // Loading state
+            submitBtn.disabled = true;
+            btnTextNormal.classList.add('hidden');
+            btnTextLoading.classList.remove('hidden');
+            btnTextLoading.classList.add('flex');
+            
+            // Giả lập delay 800ms
+            setTimeout(() => {
+                const result = calculateLifePath(dateValue);
+                renderResult(result);
+                
+                // Reset loading state
+                submitBtn.disabled = false;
+                btnTextNormal.classList.remove('hidden');
+                btnTextLoading.classList.add('hidden');
+                btnTextLoading.classList.remove('flex');
+            }, 800);
+        });
+
+        // Hàm render kết quả ra giao diện
+        function renderResult(result) {
+            const lifePathNumber = result.number;
+            const stepsData = result.stepsData;
+            const data = numerologyData[lifePathNumber];
+            const isMasterNumber = [11, 22, 33].includes(lifePathNumber);
+
+            // Setup Header Number
+            mainNumberDisplay.textContent = lifePathNumber;
+            if(isMasterNumber) {
+                masterBadge.classList.remove('hidden');
+                masterBadge.classList.add('inline-flex');
+                normalTitle.classList.add('hidden');
+                
+                // Đổi màu thành gradient vàng hoàng kim
+                mainNumberDisplay.className = "text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b drop-shadow-[0_0_30px_rgba(245,158,11,0.5)] leading-none from-yellow-200 via-amber-400 to-orange-500";
+                resultSubTitle.className = "text-2xl md:text-3xl font-bold mb-4 text-amber-300";
+            } else {
+                masterBadge.classList.add('hidden');
+                masterBadge.classList.remove('inline-flex');
+                normalTitle.classList.remove('hidden');
+                
+                // Đổi màu chuẩn
+                mainNumberDisplay.className = "text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b drop-shadow-[0_0_30px_rgba(245,158,11,0.5)] leading-none from-amber-200 to-amber-500";
+                resultSubTitle.className = "text-2xl md:text-3xl font-bold mb-4 text-white";
+            }
+
+            // Setup Content text
+            resultSubTitle.textContent = data.title;
+            resultDesc.textContent = data.description;
+            adviceText.textContent = `"${data.advice}"`;
+            careerText.textContent = data.career;
+
+            // Setup List Điểm mạnh, điểm yếu
+            positiveList.innerHTML = data.positive.map(item => `
+                <li class="flex items-start gap-3">
+                    <span class="text-green-400 mt-1">•</span>
+                    <span class="text-indigo-100 leading-relaxed">${item}</span>
+                </li>
+            `).join('');
+
+            negativeList.innerHTML = data.negative.map(item => `
+                <li class="flex items-start gap-3">
+                    <span class="text-red-400 mt-1">•</span>
+                    <span class="text-indigo-100 leading-relaxed">${item}</span>
+                </li>
+            `).join('');
+
+            // Setup UI Calculation Steps
+            calcStepsTitle.textContent = `Phân tích ngày sinh: ${stepsData.dobFormatted}`;
+            calcStepsList.innerHTML = stepsData.stepsList.map(step => `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 bg-white/5 p-3 rounded-lg">
+                    <div class="flex-1 font-mono tracking-widest text-sm md:text-base break-all">
+                        ${step.expression}
+                    </div>
+                    <div class="flex items-center gap-2 mt-1 sm:mt-0">
+                        <span class="text-white/50">=</span>
+                        <span class="font-bold text-amber-400 text-lg md:text-xl">${step.result}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // Show result block
+            resultSection.classList.remove('hidden');
+            
+            // Re-initialize icons inside result container if needed
+            // Actually, we didn't inject dynamic icons except text, so lucide doesn't need to rebuild them.
+            
+            // Chuyển tab về overview
+            switchTab('overview');
+            
+            // Cuộn xuống để xem kết quả
+            setTimeout(() => {
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // Logic điều khiển các Tab
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.getAttribute('data-tab');
+                switchTab(targetTab);
+            });
+        });
+
+        function switchTab(tabId) {
+            // Update Tab Buttons
+            tabBtns.forEach(btn => {
+                if(btn.getAttribute('data-tab') === tabId) {
+                    btn.className = "tab-btn flex-1 min-w-[120px] py-5 px-4 flex items-center justify-center gap-2 text-sm md:text-base font-semibold transition-all border-b-2 border-amber-400 text-amber-300 bg-white/5";
+                } else {
+                    btn.className = "tab-btn flex-1 min-w-[120px] py-5 px-4 flex items-center justify-center gap-2 text-sm md:text-base font-semibold transition-all border-b-2 border-transparent text-indigo-300 hover:text-white hover:bg-white/5";
+                }
+            });
+
+            // Update Tab Contents
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('grid', 'flex'); // Tailwind grid/flex toggle
+            });
+
+            const activeContent = document.getElementById(`tab-${tabId}`);
+            activeContent.classList.remove('hidden');
+            if(tabId === 'overview') {
+                activeContent.classList.add('grid');
+            } else {
+                activeContent.classList.add('flex');
+            }
+        }
+
+    </script>
+</body>
+</html>
